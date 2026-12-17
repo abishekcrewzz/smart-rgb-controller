@@ -2,7 +2,7 @@
 
 A Java Swing desktop GUI communicating with an Arduino Uno over USB Serial (9600 baud) to read live potentiometer telemetry and control a full-color RGB LED.
 
-**Author:** `Abishek Parakkal`  
+**Author:** Abishek Parakkal  
 **Course:** Course projects 2: Java  
 **Date:** December 2026
 
