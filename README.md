@@ -2,7 +2,7 @@
 
 A Java Swing desktop GUI communicating with an Arduino Uno over USB Serial (9600 baud) to read live potentiometer telemetry and control a full-color RGB LED.
 
-**Author:** `<Abishek Parakkal>`  
+**Author:** `Abishek Parakkal`  
 **Course:** Course projects 2: Java  
 **Date:** December 2026
 
@@ -85,6 +85,5 @@ Select your Arduino COM port, click **Connect**, and wait ~2 seconds for `STATUS
 - Manual port selection is required when multiple USB serial devices are connected.
 
 ## Documentation & Simulation Links
-- **GitHub Pages Report:** `<PASTE_YOUR_GITHUB_PAGES_URL>`
-- **Wokwi Prototype:** `<https://wokwi.com/projects/483660240240314369>`
-- **Optional Demo Video:** `<PASTE_VIDEO_URL_OR_REMOVE>`
+- **GitHub Pages Report:** `https://abishekcrewzz.github.io/smart-rgb-controller/`
+- **Wokwi Prototype:** `https://wokwi.com/projects/483660240240314369`
