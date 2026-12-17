@@ -1,0 +1,15 @@
+# Java build outputs
+java-app/out/
+*.class
+
+# Local OS / editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+*.iml
+
+# Local checklist (optional — keep out of public repo)
+SETUP_AND_SUBMISSION_CHECKLIST.md

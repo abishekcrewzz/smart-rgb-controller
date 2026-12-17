@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart RGB LED Controller — Course Paper Report</title>
+  <style>
+    :root {
+      --primary: #0f4c5c;
+      --accent: #1d7874;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --border: #d1d5db;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 36px 20px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 8px; font-size: 2rem; }
+    header p { margin: 0; opacity: 0.92; font-size: 1.05rem; }
+    main {
+      max-width: 900px;
+      margin: 24px auto 48px;
+      padding: 0 18px;
+    }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+    }
+    h2 {
+      margin-top: 0;
+      color: var(--primary);
+      border-bottom: 2px solid #e5e7eb;
+      padding-bottom: 6px;
+      font-size: 1.3rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    th { background: #f3f4f6; }
+    pre, code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    figure {
+      margin: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      background: #ffffff;
+    }
+    figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 4px;
+    }
+    figcaption {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: center;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding-bottom: 24px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>1. Smart RGB LED Controller</h1>
+    <p>Bidirectional Arduino Uno &amp; Java Swing Control System via USB Serial</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>2. Overview</h2>
+      <p>
+        This project connects a <strong>Java Swing desktop GUI</strong> to an <strong>Arduino Uno</strong>
+        over USB Serial (9600 baud, 8N1). It displays live analog readings from a potentiometer module
+        in real time and lets the user control an RGB LED module with power toggles, mode selection
+        (<strong>AUTO</strong> knob-driven sweep vs. <strong>MANUAL</strong> slider-driven colors),
+        and live status acknowledgements.
+      </p>
+      <p>
+        <strong>Wokwi Simulation:</strong> <a href="https://wokwi.com/projects/483660240240314369">https://wokwi.com/projects/483660240240314369</a>
+      </p>
+    </section>
+
+    <section>
+      <h2>3. Components</h2>
+      <table>
+        <tr><th>Component (5-101 Robotika Lab)</th><th>Role</th><th>Connection</th></tr>
+        <tr><td>KS0001 UNO R3 Board</td><td>Microcontroller &amp; USB Serial bridge</td><td>USB data cable to PC</td></tr>
+        <tr><td>KS0014 Potentiometer Module</td><td>Analog input sensor (0–1023)</td><td><code>5V</code>, <code>GND</code>, <code>A0</code></td></tr>
+        <tr><td>KS0459 10mm Full-color LED RGB Module</td><td>Common-anode PWM visual output</td><td><code>COM → 5V</code>, <code>R/G/B → D11/D9/D10</code></td></tr>
+        <tr><td>Jumper wires &amp; breadboard</td><td>Circuit interconnections</td><td>220 &Omega; resistors per channel in Wokwi</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>4. Wiring / Circuit</h2>
+      <table>
+        <tr><th>Component Pin</th><th>Arduino Uno Pin</th><th>Notes</th></tr>
+        <tr><td>Potentiometer VCC / +</td><td><code>5V</code></td><td>Verify silkscreen markings on KS0014</td></tr>
+        <tr><td>Potentiometer GND / -</td><td><code>GND</code></td><td>Common ground</td></tr>
+        <tr><td>Potentiometer SIG / S</td><td><code>A0</code></td><td>Analog input (0–1023)</td></tr>
+        <tr><td>RGB Common (COM / +)</td><td><code>5V</code></td><td>Common anode (not GND)</td></tr>
+        <tr><td>RGB R / G / B</td><td><code>D11</code> / <code>D9</code> / <code>D10</code></td><td>Hardware PWM pins (~); 220 &Omega; series resistors in Wokwi</td></tr>
+      </table>
+      <div class="grid">
+        <figure>
+          <img src="images/wiring-diagram.png" alt="Wokwi Wiring Diagram" />
+          <figcaption>Wokwi circuit diagram (replace with your exported screenshot)</figcaption>
+        </figure>
+        <figure>
+          <img src="images/demo-photo.jpg" alt="Physical Hardware Setup" />
+          <figcaption>Physical hardware setup (replace with your real board photo)</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <h2>5. Java GUI</h2>
+      <p>
+        Built with Java Swing and <code>jSerialComm-2.11.4</code>. Features include COM port selection
+        with refresh, safe connect/disconnect with error reporting, a live potentiometer progress bar
+        and percentage label, quick-control buttons (<code>LED ON</code>, <code>LED OFF</code>,
+        <code>AUTO (Knob)</code>, <code>MANUAL (RGB)</code>, <code>Get Status</code>), manual RGB
+        sliders with live color preview, and a scrollable serial log.
+      </p>
+      <figure>
+        <img src="screenshots/gui.png" alt="Java Swing GUI Screenshot" />
+        <figcaption>Running Java Swing GUI connected to the Arduino (replace with your screenshot)</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h2>6. Serial Protocol</h2>
+      <p>Line-based UTF-8 text protocol (one message per line ending in <code>
+</code>, 9600 baud, 8N1):</p>
+      <pre>
+Arduino -> Java:
+  STATUS:READY
+  POT:512
+  STATUS:ON,MANUAL
+  ACK:LED_ON
+  ACK:MODE_AUTO
+  ACK:RGB:255,120,0
+  ERR:BAD_CMD
+  ERR:BAD_RGB
+
+Java -> Arduino:
+  LED:ON
+  LED:OFF
+  MODE:AUTO
+  MODE:MANUAL
+  RGB:255,120,0
+  STATUS?
+      </pre>
+    </section>
+
+    <section>
+      <h2>7. Implementation Notes</h2>
+      <ul>
+        <li>
+          <strong>Arduino (<code>smart_rgb_controller.ino</code>):</strong> Uses non-blocking
+          <code>millis()</code> scheduling (every 200 ms) so incoming serial commands execute
+          immediately without blocking delays. Because both the KS0459 module and Wokwi's default
+          RGB LED are common-anode, PWM outputs are inverted (<code>255 - brightness</code>).
+          RGB payloads are strictly validated to reject non-numeric values or out-of-range bytes.
+        </li>
+        <li>
+          <strong>Java (<code>java-app/src/</code>):</strong> Separated into three classes:
+          <code>SerialManager</code> (background reader thread, timeouts, safe close),
+          <code>AppController</code> (protocol parsing, range clamping, EDT thread safety via
+          <code>SwingUtilities.invokeLater</code>), and <code>MainFrame</code> (Swing UI).
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>8. Results</h2>
+      <table>
+        <tr><th>Test Case</th><th>Expected Result</th><th>Observed</th></tr>
+        <tr><td>Turn potentiometer in AUTO mode</td><td><code>POT:</code> updates in GUI and RGB LED sweeps colors</td><td>Verified / To fill in</td></tr>
+        <tr><td>Click <code>Send RGB</code> in MANUAL mode</td><td>Physical LED matches preview color; returns <code>ACK:RGB:...</code></td><td>Verified / To fill in</td></tr>
+        <tr><td>Click <code>LED OFF</code> / <code>LED ON</code></td><td>LED switches off/on immediately; returns <code>ACK:</code></td><td>Verified / To fill in</td></tr>
+        <tr><td>Select busy port or unplug USB</td><td>Shows error status/log instead of crashing</td><td>Verified / To fill in</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>9. Reflection</h2>
+      <p>
+        Handling common-anode PWM inversion and accounting for the Arduino Uno's ~2-second reset when
+        opening a USB serial connection were the key integration details. Separating serial I/O,
+        protocol logic, and GUI layout made debugging much easier. Future improvements could include
+        automatic reconnect, color preset buttons, and a live telemetry graph.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    Course projects 2: Java &middot; Smart RGB LED Controller &middot; December 2026
+  </footer>
+</body>
+</html>
