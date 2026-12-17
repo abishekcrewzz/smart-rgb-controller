@@ -85,5 +85,5 @@ Select your Arduino COM port, click **Connect**, and wait ~2 seconds for `STATUS
 - Manual port selection is required when multiple USB serial devices are connected.
 
 ## Documentation & Simulation Links
-- **GitHub Pages Report:** `https://abishekcrewzz.github.io/smart-rgb-controller/`
-- **Wokwi Prototype:** `https://wokwi.com/projects/483660240240314369`
+- **GitHub Pages Report:** https://abishekcrewzz.github.io/smart-rgb-controller/
+- **Wokwi Prototype:** https://wokwi.com/projects/483660240240314369
